@@ -1,25 +1,13 @@
 import { useState, useEffect, useCallback } from "react";
-import { CART_STORAGE_KEY, SHIPPING_FLAT } from "../constants.js";
-
-function loadCart() {
-  try {
-    const raw = localStorage.getItem(CART_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-}
+import { SHIPPING_FLAT } from "../constants.js";
+import { loadStoredCart, saveStoredCart } from "../utils/cartStorage.js";
 
 // cart: { "id::size": qty }
 export default function useCart(products) {
-  const [cart, setCart] = useState(loadCart);
+  const [cart, setCart] = useState(loadStoredCart);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-    } catch {
-      /* storage unavailable, cart still works in-memory */
-    }
+    saveStoredCart(cart);
   }, [cart]);
 
   const keyFor = (id, size) => `${id}::${size}`;

@@ -9,7 +9,7 @@ export default function ShopSection({
   setSearchTerm,
   sortMode,
   setSortMode,
-  onAddToCart,
+  onViewProduct,
 }) {
   return (
     <main className="wrap">
@@ -56,7 +56,13 @@ export default function ShopSection({
           {products.length === 0 ? (
             <div className="no-results">No pieces match that search.<br />Try a different term or category.</div>
           ) : (
-            products.map((p) => <ProductCard key={p.id} product={p} onAddToCart={onAddToCart} />)
+            products.map((p) => (
+              <ProductCard
+                key={p.id}
+                product={p}
+                onViewProduct={onViewProduct}
+              />
+            ))
           )}
         </div>
       </section>

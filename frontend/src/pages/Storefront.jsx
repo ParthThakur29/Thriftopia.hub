@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import Header from "../components/storefront/Header.jsx";
 import Hero from "../components/storefront/Hero.jsx";
 import MarqueeStrip from "../components/storefront/MarqueeStrip.jsx";
@@ -15,6 +16,7 @@ import { getProducts, createOrder } from "../api/client.js";
 import { RAZORPAY_KEY } from "../constants.js";
 
 export default function Storefront() {
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
@@ -55,13 +57,6 @@ export default function Storefront() {
     if (sortMode === "price-desc") items.sort((a, b) => b.price - a.price);
     return items;
   }, [products, activeFilter, searchTerm, sortMode]);
-
-  const handleAddToCart = (id, size) => {
-    const p = products.find((p) => p.id === id);
-    if (!p || p.outOfStock) return;
-    cart.addToCart(id, size);
-    showToast(`${p.name} (${size}) added to cart`);
-  };
 
   const handleCheckoutClick = () => {
     if (cart.cartTotalQty === 0) return;
@@ -147,7 +142,7 @@ export default function Storefront() {
         setSearchTerm={setSearchTerm}
         sortMode={sortMode}
         setSortMode={setSortMode}
-        onAddToCart={handleAddToCart}
+        onViewProduct={(id) => navigate(`/shop/${id}`)}
       />
       <AboutSection />
       <Footer />

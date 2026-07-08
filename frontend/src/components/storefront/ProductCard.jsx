@@ -1,19 +1,28 @@
-import { useState } from "react";
 import { CATEGORY_COLORS, ICONS } from "../../constants.js";
 
-export default function ProductCard({ product, onAddToCart }) {
-  const [size, setSize] = useState(product.sizes[0]);
-  const [justAdded, setJustAdded] = useState(false);
+export default function ProductCard({ product, onViewProduct }) {
+  const handleOpenProduct = () => {
+    if (onViewProduct) {
+      onViewProduct(product.id);
+    }
+  };
 
-  const handleAdd = () => {
-    if (product.outOfStock) return;
-    onAddToCart(product.id, size);
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 900);
+  const handleCardKeyDown = (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      handleOpenProduct();
+    }
   };
 
   return (
-    <div className={`card${product.outOfStock ? " is-oos" : ""}`}>
+    <div
+      className={`card${product.outOfStock ? " is-oos" : ""}`}
+      role="button"
+      tabIndex={0}
+      onClick={handleOpenProduct}
+      onKeyDown={handleCardKeyDown}
+      aria-label={`View details for ${product.name}`}
+    >
       <div className="tag-hole"></div>
       {product.outOfStock && <div className="oos-badge">Out of stock</div>}
       <div className="card-media" style={{ "--swatch": CATEGORY_COLORS[product.cat] }}>
@@ -39,24 +48,6 @@ export default function ProductCard({ product, onAddToCart }) {
         <div className="card-foot">
           <span className="card-price">₹{product.price}</span>
         </div>
-        <select
-          className="size-select"
-          aria-label={`Select size for ${product.name}`}
-          value={size}
-          onChange={(e) => setSize(e.target.value)}
-          disabled={product.outOfStock}
-        >
-          {product.sizes.map((s) => (
-            <option key={s} value={s}>Size {s}</option>
-          ))}
-        </select>
-        <button
-          className={`add-btn${justAdded ? " added" : ""}`}
-          onClick={handleAdd}
-          disabled={product.outOfStock}
-        >
-          {product.outOfStock ? "Sold out" : justAdded ? "Added ✓" : "Add to cart"}
-        </button>
       </div>
     </div>
   );
