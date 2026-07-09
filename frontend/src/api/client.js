@@ -13,6 +13,14 @@ client.interceptors.request.use((config) => {
   return config;
 });
 
+const apiBase = new URL(baseURL, window.location.origin);
+
+export const resolveMediaUrl = (path) => {
+  if (!path) return "";
+  if (/^(https?:)?\/\//i.test(path) || path.startsWith("data:")) return path;
+  return new URL(path, apiBase).href;
+};
+
 // ---------- Products ----------
 export const getProducts = () => client.get("/products").then((r) => r.data);
 export const createProduct = (product) => client.post("/products", product).then((r) => r.data);

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { CATEGORY_COLORS, ICONS } from "../../constants.js";
+import { resolveMediaUrl } from "../../api/client.js";
 
 export default function ProductsView({ products, onAdd, onEdit, onDelete, onToggleStock }) {
   const [search, setSearch] = useState("");
@@ -45,20 +46,21 @@ export default function ProductsView({ products, onAdd, onEdit, onDelete, onTogg
       <div className="table-wrap">
         <table className="admin-table">
           <thead>
-            <tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Sizes</th><th>Stock</th><th></th></tr>
+            <tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Sizes</th><th>Colors</th><th>Stock</th><th></th></tr>
           </thead>
           <tbody>
             {items.map((p) => (
               <tr key={p.id}>
                 <td data-label="Image">
                   <div className="thumb" style={{ "--swatch": CATEGORY_COLORS[p.cat] || "#3B4A5A" }}>
-                    {p.img ? <img src={p.img} alt={p.name} /> : <span dangerouslySetInnerHTML={{ __html: ICONS[p.cat] || "" }} />}
+                    {p.img ? <img src={resolveMediaUrl(p.img)} alt={p.name} /> : <span dangerouslySetInnerHTML={{ __html: ICONS[p.cat] || "" }} />}
                   </div>
                 </td>
                 <td data-label="Name" className="cell-strong">{p.name}</td>
                 <td data-label="Category">{p.cat}</td>
                 <td data-label="Price" className="cell-mono">₹{p.price}</td>
                 <td data-label="Sizes" className="cell-muted">{p.sizes.join(", ")}</td>
+                <td data-label="Colors" className="cell-muted">{(p.colors || []).join(", ")}</td>
                 <td data-label="Stock"><span className={`badge ${p.outOfStock ? "badge-out" : "badge-in"}`}>{p.outOfStock ? "Out of stock" : "In stock"}</span></td>
                 <td data-label="Actions">
                   <div className="row-actions">

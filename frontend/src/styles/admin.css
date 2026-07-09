@@ -262,6 +262,7 @@
     letter-spacing:0.08em; color:#7a705f; flex:0 0 42%;
   }
   .admin-table td > *{ margin-left:auto; }
+  .admin-table td.cell-muted{ text-align:right; }
   .admin-table td:last-child{ border-bottom:none; }
   .row-actions{ width:100%; justify-content:flex-end; flex-wrap:wrap; }
   .icon-btn{ padding:8px 10px; font-size:10.5px; }

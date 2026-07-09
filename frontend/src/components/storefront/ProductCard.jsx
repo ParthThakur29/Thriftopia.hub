@@ -1,4 +1,5 @@
 import { CATEGORY_COLORS, ICONS } from "../../constants.js";
+import { resolveMediaUrl } from "../../api/client.js";
 
 export default function ProductCard({ product, onViewProduct }) {
   const handleOpenProduct = () => {
@@ -27,7 +28,7 @@ export default function ProductCard({ product, onViewProduct }) {
       {product.outOfStock && <div className="oos-badge">Out of stock</div>}
       <div className="card-media" style={{ "--swatch": CATEGORY_COLORS[product.cat] }}>
         {product.img ? (
-          <img src={product.img} alt={product.name} />
+          <img src={resolveMediaUrl(product.img)} alt={product.name} />
         ) : (
           <>
             <span dangerouslySetInnerHTML={{ __html: ICONS[product.cat] }} />

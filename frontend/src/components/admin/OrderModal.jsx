@@ -36,7 +36,7 @@ export default function OrderModal({ isOpen, onClose, order, onStatusChange }) {
           {items.length > 0 ? (
             items.map((i, idx) => (
               <div className="order-item-row" key={idx}>
-                <span>{i.qty} × {i.name} (Size {i.size})</span>
+                <span>{i.qty} × {i.name} (Size {i.size}{i.color ? `, Color ${i.color}` : ""})</span>
                 <span className="cell-mono">₹{i.price * i.qty}</span>
               </div>
             ))

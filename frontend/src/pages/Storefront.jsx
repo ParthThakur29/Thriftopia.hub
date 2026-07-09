@@ -92,8 +92,8 @@ export default function Storefront() {
             id: orderId,
             date: new Date().toISOString(),
             customer,
-            items: cart.cartLines.map(({ p, size, qty }) => ({
-              id: p.id, name: p.name, size, qty, price: p.price,
+            items: cart.cartLines.map(({ p, size, color, qty }) => ({
+              id: p.id, name: p.name, size, color, qty, price: p.price,
             })),
             subtotal: cart.cartSubtotal,
             shipping: cart.shipping,

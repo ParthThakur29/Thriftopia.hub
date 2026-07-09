@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { SHIPPING_FLAT } from "../constants.js";
 import { loadStoredCart, saveStoredCart } from "../utils/cartStorage.js";
 
-// cart: { "id::size": qty }
+// cart: { "id::size::color": qty }
 export default function useCart(products) {
   const [cart, setCart] = useState(loadStoredCart);
 
@@ -10,11 +10,11 @@ export default function useCart(products) {
     saveStoredCart(cart);
   }, [cart]);
 
-  const keyFor = (id, size) => `${id}::${size}`;
+  const keyFor = (id, size, color = "") => `${id}::${size}::${color}`;
 
-  const addToCart = useCallback((id, size) => {
+  const addToCart = useCallback((id, size, color = "") => {
     setCart((prev) => {
-      const key = keyFor(id, size);
+      const key = keyFor(id, size, color);
       return { ...prev, [key]: (prev[key] || 0) + 1 };
     });
   }, []);
@@ -40,9 +40,10 @@ export default function useCart(products) {
 
   const cartLines = Object.entries(cart)
     .map(([key, qty]) => {
-      const [idStr, size] = key.split("::");
+      const [idStr, size, color = ""] = key.split("::");
       const p = products.find((p) => String(p.id) === idStr);
-      return p ? { key, p, size, qty } : null;
+      const resolvedColor = color || p?.colors?.[0] || "";
+      return p ? { key, p, size, color: resolvedColor, qty } : null;
     })
     .filter(Boolean);
 

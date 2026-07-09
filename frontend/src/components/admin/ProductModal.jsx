@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { uploadProductImage } from "../../api/client.js";
 
-const emptyForm = { name: "", cat: "Denim", price: "", sizes: "", img: "", outOfStock: false };
+const emptyForm = { name: "", cat: "Denim", price: "", sizes: "", colors: "", img: "", outOfStock: false };
 
 export default function ProductModal({ isOpen, onClose, onSave, editingProduct, categories = [] }) {
   const [form, setForm] = useState(emptyForm);
@@ -15,6 +15,7 @@ export default function ProductModal({ isOpen, onClose, onSave, editingProduct, 
         cat: editingProduct.cat,
         price: editingProduct.price,
         sizes: editingProduct.sizes.join(", "),
+        colors: editingProduct.colors?.join(", ") || "",
         img: editingProduct.img || "",
         outOfStock: !!editingProduct.outOfStock,
       });
@@ -50,7 +51,8 @@ export default function ProductModal({ isOpen, onClose, onSave, editingProduct, 
     const name = form.name.trim();
     const price = Number(form.price);
     const sizes = form.sizes.split(",").map((s) => s.trim()).filter(Boolean);
-    if (!name || !form.cat || !price || sizes.length === 0) return;
+    const colors = form.colors.split(",").map((c) => c.trim()).filter(Boolean);
+    if (!name || !form.cat || !price || sizes.length === 0 || colors.length === 0) return;
 
     onSave({
       id: editingProduct ? editingProduct.id : undefined,
@@ -58,6 +60,7 @@ export default function ProductModal({ isOpen, onClose, onSave, editingProduct, 
       cat: form.cat,
       price,
       sizes,
+      colors,
       img: form.img.trim() || null,
       outOfStock: form.outOfStock,
     });
@@ -99,6 +102,13 @@ export default function ProductModal({ isOpen, onClose, onSave, editingProduct, 
             <input id="pSizes" placeholder="e.g. S, M, L or 30, 32, 34" required value={form.sizes} onChange={(e) => update("sizes", e.target.value)} />
             <span className="field-hint">Comma-separated. Use "Free" for one-size items.</span>
           </div>
+
+          <div className="field">
+            <label htmlFor="pColors">Available colors</label>
+            <input id="pColors" placeholder="e.g. Red, Blue, Green" required value={form.colors} onChange={(e) => update("colors", e.target.value)} />
+            <span className="field-hint">Comma-separated colors that will appear on the product page and in admin.</span>
+          </div>
+          
           <div className="field">
             <label htmlFor="pImgFile">Upload photo </label>
             <input
@@ -110,11 +120,6 @@ export default function ProductModal({ isOpen, onClose, onSave, editingProduct, 
             />
             <span className="field-hint">Choose an image from your computer to upload it.</span>
             {uploadMsg && <span className="field-hint">{uploadMsg}</span>}
-          </div>
-          <div className="field">
-            <label htmlFor="pImg">Photo URL </label>
-            <input id="pImg" placeholder="assets/products/denim-01.jpg" value={form.img} onChange={(e) => update("img", e.target.value)} />
-            <span className="field-hint">Auto-filled after upload. You can also paste an external image URL.</span>
           </div>
           <div className="field checkbox-field">
             <label className="checkbox-label">

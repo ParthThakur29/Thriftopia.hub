@@ -1,4 +1,5 @@
 import { CATEGORY_COLORS, ICONS } from "../../constants.js";
+import { resolveMediaUrl } from "../../api/client.js";
 
 export default function CartDrawer({
   isOpen,
@@ -13,7 +14,7 @@ export default function CartDrawer({
 }) {
   const waMessage = () => {
     const msgLines = cartLines.map(
-      ({ p, size, qty }) => `${qty} × ${p.name} (Size ${size}) - ₹${p.price * qty}`
+      ({ p, size, color, qty }) => `${qty} × ${p.name} (Size ${size}, Color ${color}) - ₹${p.price * qty}`
     );
     return encodeURIComponent(
       `Hi! I'd like to order:\n${msgLines.join("\n")}\n\nTotal: ₹${cartTotal} (incl. shipping)`
@@ -32,18 +33,18 @@ export default function CartDrawer({
           {cartLines.length === 0 ? (
             <div className="empty-cart">Your cart is empty.<br />Go find something good.</div>
           ) : (
-            cartLines.map(({ key, p, size, qty }) => (
+            cartLines.map(({ key, p, size, color, qty }) => (
               <div className="cart-item" key={key}>
                 <div className="ci-swatch" style={{ background: CATEGORY_COLORS[p.cat] }}>
                   {p.img ? (
-                    <img src={p.img} alt={p.name} />
+                    <img src={resolveMediaUrl(p.img)} alt={p.name} />
                   ) : (
                     <span dangerouslySetInnerHTML={{ __html: ICONS[p.cat] }} />
                   )}
                 </div>
                 <div>
                   <div className="ci-name">{p.name}</div>
-                  <div className="ci-meta">SIZE {size} · ₹{p.price} each</div>
+                  <div className="ci-meta">SIZE {size} · COLOR {color} · ₹{p.price} each</div>
                   <div className="ci-qty">
                     <button onClick={() => onChangeQty(key, -1)} aria-label="Decrease quantity">−</button>
                     <span className="mono">{qty}</span>

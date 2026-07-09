@@ -11,6 +11,7 @@ class Product(Base):
     cat = Column(String, nullable=False)
     price = Column(Float, nullable=False)
     sizes = Column(JSON, nullable=False, default=list)
+    colors = Column(JSON, nullable=False, default=list)
     img = Column(String, nullable=True)
     outOfStock = Column(Boolean, nullable=False, default=False)
 

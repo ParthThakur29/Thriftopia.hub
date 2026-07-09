@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { getProducts } from "../api/client.js";
+import { getProducts, resolveMediaUrl } from "../api/client.js";
 import Toast from "../components/Toast.jsx";
 import { CATEGORY_COLORS, ICONS } from "../constants.js";
 import useToast from "../hooks/useToast.js";
@@ -20,6 +20,7 @@ export default function ProductDetails() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [selectedSize, setSelectedSize] = useState("");
+  const [selectedColor, setSelectedColor] = useState("");
 
   useEffect(() => {
     setLoading(true);
@@ -30,6 +31,7 @@ export default function ProductDetails() {
         setProducts(data);
         const match = data.find((item) => String(item.id) === String(productId));
         setSelectedSize(match?.sizes?.[0] || "");
+        setSelectedColor(match?.colors?.[0] || "");
       })
       .catch((err) => setLoadError(err.message))
       .finally(() => setLoading(false));
@@ -46,9 +48,9 @@ export default function ProductDetails() {
   }, [products, product]);
 
   const handleAddToCart = () => {
-    if (!product || product.outOfStock || !selectedSize) return;
-    addStoredCartItem(product.id, selectedSize);
-    showToast(`${product.name} (${selectedSize}) added to cart`);
+    if (!product || product.outOfStock || !selectedSize || !selectedColor) return;
+    addStoredCartItem(product.id, selectedSize, selectedColor);
+    showToast(`${product.name} (${selectedSize}, ${selectedColor}) added to cart`);
   };
 
   if (loading) {
@@ -84,7 +86,7 @@ export default function ProductDetails() {
         <section className="product-gallery">
           <div className="product-gallery-card" style={{ "--swatch": CATEGORY_COLORS[product.cat] }}>
             {product.img ? (
-              <img className="product-main-image" src={product.img} alt={product.name} />
+              <img className="product-main-image" src={resolveMediaUrl(product.img)} alt={product.name} />
             ) : (
               <div className="product-placeholder">
                 <span dangerouslySetInnerHTML={{ __html: ICONS[product.cat] }} />
@@ -144,12 +146,31 @@ export default function ProductDetails() {
             </div>
           </div>
 
+          <div className="color-section">
+            <div className="section-label">Available colors</div>
+            <div className="color-pill-row" role="listbox" aria-label="Available colors">
+              {product.colors.map((color) => (
+                <button
+                  key={color}
+                  type="button"
+                  className={`color-pill${selectedColor === color ? " active" : ""}`}
+                  onClick={() => setSelectedColor(color)}
+                  disabled={product.outOfStock}
+                  role="option"
+                  aria-selected={selectedColor === color}
+                >
+                  {color}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="cta-row">
             <button
               className="pdp-primary-btn"
               type="button"
               onClick={handleAddToCart}
-              disabled={product.outOfStock || !selectedSize}
+              disabled={product.outOfStock || !selectedSize || !selectedColor}
             >
               {product.outOfStock ? "Sold out" : "Add to cart"}
             </button>
@@ -168,6 +189,14 @@ export default function ProductDetails() {
             <div className="detail-item">
               <span>Sizes</span>
               <strong>{product.sizes.join(", ")}</strong>
+            </div>
+            <div className="detail-item">
+              <span>Colors</span>
+              <strong>{product.colors.join(", ")}</strong>
+            </div>
+            <div className="detail-item">
+              <span>Selected color</span>
+              <strong>{selectedColor || "Choose a color"}</strong>
             </div>
             <div className="detail-item">
               <span>Status</span>
@@ -200,7 +229,7 @@ export default function ProductDetails() {
                 onClick={() => navigate(`/shop/${item.id}`)}
               >
                 <div className="related-card-media" style={{ "--swatch": CATEGORY_COLORS[item.cat] }}>
-                  {item.img ? <img src={item.img} alt={item.name} /> : <span dangerouslySetInnerHTML={{ __html: ICONS[item.cat] }} />}
+                  {item.img ? <img src={resolveMediaUrl(item.img)} alt={item.name} /> : <span dangerouslySetInnerHTML={{ __html: ICONS[item.cat] }} />}
                 </div>
                 <div className="related-card-body">
                   <span className="card-cat">{item.cat}</span>

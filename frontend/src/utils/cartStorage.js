@@ -17,9 +17,9 @@ export function saveStoredCart(cart) {
   }
 }
 
-export function addStoredCartItem(id, size) {
+export function addStoredCartItem(id, size, color = "") {
   const cart = loadStoredCart();
-  const key = `${id}::${size}`;
+  const key = `${id}::${size}::${color}`;
   const next = { ...cart, [key]: (cart[key] || 0) + 1 };
   saveStoredCart(next);
   return next;

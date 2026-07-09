@@ -5,6 +5,8 @@ load_dotenv()
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import inspect, text
 
 from .database import Base, engine, SessionLocal
 from . import models
@@ -12,6 +14,19 @@ from .seed_data import DEFAULT_PRODUCTS
 from .routers import products, orders, auth
 
 Base.metadata.create_all(bind=engine)
+
+
+def ensure_product_colors_column():
+    inspector = inspect(engine)
+    if "products" not in inspector.get_table_names():
+        return
+
+    columns = {column["name"] for column in inspector.get_columns("products")}
+    if "colors" in columns:
+        return
+
+    with engine.begin() as conn:
+        conn.execute(text("ALTER TABLE products ADD COLUMN colors JSON NOT NULL DEFAULT '[]'"))
 
 
 def seed_products_if_empty():
@@ -25,9 +40,32 @@ def seed_products_if_empty():
         db.close()
 
 
+def backfill_product_colors():
+    default_colors = {item["name"]: item["colors"] for item in DEFAULT_PRODUCTS}
+    db = SessionLocal()
+    try:
+        changed = False
+        for product in db.query(models.Product).all():
+            if getattr(product, "colors", None):
+                continue
+            colors = default_colors.get(product.name)
+            if colors:
+                product.colors = colors
+                changed = True
+        if changed:
+            db.commit()
+    finally:
+        db.close()
+
+
+ensure_product_colors_column()
 seed_products_if_empty()
+backfill_product_colors()
 
 app = FastAPI(title="Good Bones API")
+
+UPLOADS_DIR = os.path.join(os.path.dirname(__file__), "uploads")
+app.mount("/api/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
 
 # Allow the React dev server (and any deployed frontend origin) to call this API.
 allowed_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")

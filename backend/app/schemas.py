@@ -9,6 +9,7 @@ class ProductBase(BaseModel):
     cat: str
     price: float
     sizes: List[str]
+    colors: List[str]
     img: Optional[str] = None
     outOfStock: bool = False
 
@@ -31,6 +32,7 @@ class OrderItem(BaseModel):
     id: int
     name: str
     size: str
+    color: Optional[str] = None
     qty: int
     price: float
 
