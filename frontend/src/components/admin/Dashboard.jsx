@@ -48,12 +48,12 @@ export default function Dashboard({ products, orders, onViewOrder }) {
           <tbody>
             {recent.map((o) => (
               <tr key={o.id}>
-                <td className="cell-mono">#{String(o.id).slice(-8)}</td>
-                <td className="cell-strong">{o.customer?.name || "Unknown"}</td>
-                <td className="cell-muted">{orderItemCount(o)} item{orderItemCount(o) === 1 ? "" : "s"}</td>
-                <td className="cell-mono">₹{o.total || 0}</td>
-                <td><span className={`badge badge-status ${o.status}`}>{o.status || "Paid"}</span></td>
-                <td>
+                <td data-label="Order" className="cell-mono">#{String(o.id).slice(-8)}</td>
+                <td data-label="Customer" className="cell-strong">{o.customer?.name || "Unknown"}</td>
+                <td data-label="Items" className="cell-muted">{orderItemCount(o)} item{orderItemCount(o) === 1 ? "" : "s"}</td>
+                <td data-label="Total" className="cell-mono">₹{o.total || 0}</td>
+                <td data-label="Status"><span className={`badge badge-status ${o.status}`}>{o.status || "Paid"}</span></td>
+                <td data-label="Actions">
                   <div className="row-actions">
                     <button className="icon-btn" onClick={() => onViewOrder(o.id)}>View</button>
                   </div>

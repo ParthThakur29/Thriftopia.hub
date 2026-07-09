@@ -50,17 +50,17 @@ export default function ProductsView({ products, onAdd, onEdit, onDelete, onTogg
           <tbody>
             {items.map((p) => (
               <tr key={p.id}>
-                <td>
+                <td data-label="Image">
                   <div className="thumb" style={{ "--swatch": CATEGORY_COLORS[p.cat] || "#3B4A5A" }}>
                     {p.img ? <img src={p.img} alt={p.name} /> : <span dangerouslySetInnerHTML={{ __html: ICONS[p.cat] || "" }} />}
                   </div>
                 </td>
-                <td className="cell-strong">{p.name}</td>
-                <td>{p.cat}</td>
-                <td className="cell-mono">₹{p.price}</td>
-                <td className="cell-muted">{p.sizes.join(", ")}</td>
-                <td><span className={`badge ${p.outOfStock ? "badge-out" : "badge-in"}`}>{p.outOfStock ? "Out of stock" : "In stock"}</span></td>
-                <td>
+                <td data-label="Name" className="cell-strong">{p.name}</td>
+                <td data-label="Category">{p.cat}</td>
+                <td data-label="Price" className="cell-mono">₹{p.price}</td>
+                <td data-label="Sizes" className="cell-muted">{p.sizes.join(", ")}</td>
+                <td data-label="Stock"><span className={`badge ${p.outOfStock ? "badge-out" : "badge-in"}`}>{p.outOfStock ? "Out of stock" : "In stock"}</span></td>
+                <td data-label="Actions">
                   <div className="row-actions">
                     <button className="icon-btn" onClick={() => onToggleStock(p.id)}>
                       {p.outOfStock ? "Mark in stock" : "Mark sold out"}
