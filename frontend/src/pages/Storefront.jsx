@@ -12,8 +12,8 @@ import ConfirmModal from "../components/storefront/ConfirmModal.jsx";
 import Toast from "../components/Toast.jsx";
 import useCart from "../hooks/useCart.js";
 import useToast from "../hooks/useToast.js";
-import { getProducts, createOrder } from "../api/client.js";
-import { RAZORPAY_KEY } from "../constants.js";
+import { getProducts, saveOrder, createRazorpayOrder, verifyRazorpayPayment } from "../api/client.js";
+import { RAZORPAY_KEY_ID } from "../constants.js";
 
 export default function Storefront() {
   const navigate = useNavigate();
@@ -68,28 +68,58 @@ export default function Storefront() {
     launchRazorpay(customer);
   };
 
-  const launchRazorpay = (customer) => {
+  const launchRazorpay = async (customer) => {
     const total = cart.cartTotal;
-    if (total <= 0 || typeof window.Razorpay === "undefined") {
-      if (typeof window.Razorpay === "undefined") {
-        showToast("Payment gateway failed to load. Please refresh and try again.");
-      }
+    const amount = Math.max(100, Math.round(total * 100));
+    let paymentCompleted = false;
+    let paymentFailed = false;
+
+    if (!RAZORPAY_KEY_ID) {
+      showToast("Payment configuration is missing. Please contact support.");
+      return;
+    }
+
+    if (total <= 0) {
+      return;
+    }
+
+    if (typeof window.Razorpay === "undefined") {
+      showToast("Payment gateway failed to load. Please refresh and try again.");
+      return;
+    }
+
+    let razorpayOrder;
+    try {
+      razorpayOrder = await createRazorpayOrder({
+        amount,
+        currency: "INR",
+        receipt: `GB-${Date.now()}`,
+      });
+    } catch (err) {
+      const message = err?.response?.data?.detail || err?.message || "Could not start payment. Please try again.";
+      showToast(message);
       return;
     }
 
     const options = {
-      key: RAZORPAY_KEY,
-      amount: total * 100, // paise
-      currency: "INR",
+      key: RAZORPAY_KEY_ID,
+      amount,
+      currency: razorpayOrder.currency || "INR",
+      order_id: razorpayOrder.order_id,
       name: "THRIFTOPIA",
       description: `Order for ${cart.cartTotalQty} item(s)`,
       prefill: { name: customer.name, contact: customer.phone },
       theme: { color: "#A8482E" },
       handler: async (response) => {
-        const orderId = response.razorpay_payment_id || "GB" + Date.now();
         try {
-          await createOrder({
-            id: orderId,
+          await verifyRazorpayPayment({
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          });
+
+          await saveOrder({
+            id: response.razorpay_payment_id,
             date: new Date().toISOString(),
             customer,
             items: cart.cartLines.map(({ p, size, color, qty }) => ({
@@ -99,21 +129,33 @@ export default function Storefront() {
             shipping: cart.shipping,
             total,
             status: "Paid",
-            paymentId: response.razorpay_payment_id || null,
+            paymentId: response.razorpay_payment_id,
           });
+
+          setConfirmOrderId(response.razorpay_payment_id);
+          setConfirmOpen(true);
+          paymentCompleted = true;
+          cart.clearCart();
+          setCartOpen(false);
         } catch (err) {
-          console.error("Failed to save order:", err);
+          const message = err?.response?.data?.detail || err?.message || "Payment verification failed. Please contact support.";
+          showToast(message);
         }
-        setConfirmOrderId(orderId);
-        setConfirmOpen(true);
-        cart.clearCart();
-        setCartOpen(false);
       },
       modal: {
-        ondismiss: () => { /* user closed payment popup, cart stays intact */ },
+        ondismiss: () => {
+          if (!paymentCompleted && !paymentFailed) {
+            showToast("Payment popup closed. Your cart is still saved.");
+          }
+        },
       },
     };
     const rzp = new window.Razorpay(options);
+    rzp.on("payment.failed", (response) => {
+      paymentFailed = true;
+      const description = response?.error?.description || "Payment failed. Please try again.";
+      showToast(description);
+    });
     rzp.open();
   };
 

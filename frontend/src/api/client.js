@@ -39,9 +39,13 @@ export const uploadProductImage = (file) => {
 
 // ---------- Orders ----------
 export const getOrders = () => client.get("/orders").then((r) => r.data);
-export const createOrder = (order) => client.post("/orders", order).then((r) => r.data);
+export const saveOrder = (order) => client.post("/orders", order).then((r) => r.data);
 export const updateOrderStatus = (id, status) =>
   client.patch(`/orders/${id}`, { status }).then((r) => r.data);
+
+// ---------- Razorpay ----------
+export const createRazorpayOrder = (payload) => client.post("/create-order", payload).then((r) => r.data);
+export const verifyRazorpayPayment = (payload) => client.post("/verify-payment", payload).then((r) => r.data);
 
 // ---------- Auth ----------
 export const login = (username, password) =>

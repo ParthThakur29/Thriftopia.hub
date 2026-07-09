@@ -72,6 +72,28 @@ class OrderOut(BaseModel):
     paymentId: Optional[str] = None
 
 
+class RazorpayOrderCreateRequest(BaseModel):
+    amount: int
+    currency: str = "INR"
+    receipt: Optional[str] = None
+
+
+class RazorpayOrderCreateResponse(BaseModel):
+    order_id: str
+    amount: int
+    currency: str
+
+
+class RazorpayPaymentVerificationRequest(BaseModel):
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+
+
+class RazorpayPaymentVerificationResponse(BaseModel):
+    success: bool
+
+
 # ---------- Auth ----------
 class LoginRequest(BaseModel):
     username: str

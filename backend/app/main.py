@@ -11,7 +11,7 @@ from sqlalchemy import inspect, text
 from .database import Base, engine, SessionLocal
 from . import models
 from .seed_data import DEFAULT_PRODUCTS
-from .routers import products, orders, auth
+from .routers import products, orders, auth, payments
 
 Base.metadata.create_all(bind=engine)
 
@@ -81,6 +81,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(products.router)
 app.include_router(orders.router)
+app.include_router(payments.router)
 
 
 @app.get("/api/health")
