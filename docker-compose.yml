@@ -1,0 +1,43 @@
+services:
+  # 1. Local Postgres Database
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: igkrish
+      POSTGRES_DB: thriftopia
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d thriftopia"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  # 2. Python Backend
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=postgresql://postgres:igkrish@db:5432/thriftopia
+      - RAZORPAY_KEY_ID=rzp_live_TBqHQtWw6KQbQs
+      - RAZORPAY_KEY_SECRET=gaaJd43dnzpa8rxG2CGMIdbb 
+    depends_on:
+      db:
+        condition: service_healthy  # Wait until the healthcheck above passes
+
+  # 3. Frontend (React/Next.js)
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8080
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

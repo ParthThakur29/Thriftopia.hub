@@ -9,7 +9,7 @@ from jose import JWTError, jwt
 # Demo defaults matching the original front-end-only admin panel.
 # Override these with real values via environment variables in production.
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "goodbones123")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "Soham061129")
 
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key-change-me-in-production")
 ALGORITHM = "HS256"

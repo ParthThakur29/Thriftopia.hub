@@ -28,10 +28,7 @@ export default function LoginScreen({ onLogin, hasError }) {
           <p className={`login-error${hasError ? " show" : ""}`}>Incorrect username or password.</p>
           <button className="modal-submit" type="submit">Log in</button>
         </form>
-        <p className="login-note">
-          Default demo credentials: <b>admin</b> / <b>goodbones123</b>
-          <br />(Set ADMIN_USERNAME / ADMIN_PASSWORD env vars on the backend to change these.)
-        </p>
+        
       </div>
     </div>
   );
