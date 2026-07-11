@@ -1,5 +1,4 @@
 import os
-
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -8,10 +7,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import inspect, text
 
-from .database import Base, engine, SessionLocal
-from . import models
-from .seed_data import DEFAULT_PRODUCTS
-from .routers import products, orders, auth, payments
+# FIX 1: Change relative imports to absolute package imports
+from app.database import Base, engine, SessionLocal
+from app import models
+from app.seed_data import DEFAULT_PRODUCTS
+from app.routers import products, orders, auth, payments
 
 Base.metadata.create_all(bind=engine)
 
@@ -57,17 +57,20 @@ def backfill_product_colors():
     finally:
         db.close()
 
-
-ensure_product_colors_column()
-seed_products_if_empty()
-backfill_product_colors()
-
+# FIX 2: Move blocking database processes into a lifespan/startup event
 app = FastAPI(title="Good Bones API")
+
+@app.on_event("startup")
+def startup_db_setup():
+    ensure_product_colors_column()
+    seed_products_if_empty()
+    backfill_product_colors()
+
 
 UPLOADS_DIR = os.path.join(os.path.dirname(__file__), "uploads")
 app.mount("/api/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
 
-# Allow the React dev server (and any deployed frontend origin) to call this API.
+
 allowed_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
 
 app.add_middleware(
