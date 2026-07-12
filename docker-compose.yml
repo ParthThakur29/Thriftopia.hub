@@ -20,7 +20,7 @@ services:
   backend:
     build: ./backend
     ports:
-      - "8080:8080"
+      - "8000:8000"
     environment:
       - DATABASE_URL=postgresql://postgres:igkrish@db:5432/thriftopia
       - RAZORPAY_KEY_ID=rzp_live_TBqHQtWw6KQbQs
