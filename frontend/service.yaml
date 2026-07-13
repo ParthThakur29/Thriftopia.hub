@@ -1,0 +1,29 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: thriftopia-frontend
+  labels:
+    cloud.googleapis.com/location: asia-south1
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "3"
+    spec:
+      # Dedicated least-privilege SA — do NOT rely on the default Compute
+      # Engine service account, which has broad project-editor-like scope.
+      serviceAccountName: thriftopia-frontend-runtime@thriftopia-001.iam.gserviceaccount.com
+      containers:
+        # Pin to an immutable digest (not `:latest`) in real deployments so a
+        # tag can't be silently repointed to a different/compromised image.
+        - image: asia-south1-docker.pkg.dev/thriftopia-001/thriftopia-repo/thriftopia-frontend@sha256:REPLACE_WITH_DIGEST
+          ports:
+            - containerPort: 8000
+          resources:
+            limits:
+              cpu: "1"
+              memory: 256Mi
+  traffic:
+    - percent: 100
+      latestRevision: true

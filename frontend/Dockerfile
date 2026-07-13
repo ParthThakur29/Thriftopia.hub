@@ -1,20 +1,35 @@
-# Use a lightweight Node image
-FROM node:22-alpine
+# ---------- Build stage ----------
+FROM node:22-alpine AS build
 
 WORKDIR /app
 
-# Copy package files and install dependencies
+# Build-time API URL (passed via --build-arg from Cloud Build)
+ARG VITE_API_BASE_URL
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+
+# Build-time Razorpay publishable key (passed via --build-arg from Cloud Build)
+ARG VITE_RAZORPAY_KEY_ID
+ENV VITE_RAZORPAY_KEY_ID=$VITE_RAZORPAY_KEY_ID
+
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
-# Copy the rest of the frontend code
 COPY . .
-
-# Build the Next.js/React application
 RUN npm run build
 
-# Expose port 3000 (or whichever port your build serves on)
-EXPOSE 3000
+# ---------- Serve stage ----------
+# Unprivileged image: nginx master/worker processes run as non-root (uid 101)
+# instead of root, which is a Cloud Run / container security best practice.
+FROM nginxinc/nginx-unprivileged:1.27-alpine
 
-# Start the production server
-CMD ["npm", "run", "preview", "--", "--host"]
+# SPA-aware nginx config, listens on $PORT (Cloud Run requirement)
+COPY --chown=nginx:nginx nginx.conf.template /etc/nginx/templates/default.conf.template
+
+COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
+
+ENV PORT=8000
+EXPOSE 8000
+
+USER nginx
+
+CMD ["/bin/sh", "-c", "envsubst '$PORT' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"]

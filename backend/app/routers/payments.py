@@ -15,6 +15,8 @@ def _get_razorpay_client() -> razorpay.Client:
     key_secret = os.getenv("RAZORPAY_KEY_SECRET")
     if not key_id or not key_secret:
         raise HTTPException(status_code=500, detail="Razorpay credentials are not configured")
+    key_id = key_id.strip().lstrip("\ufeff")
+    key_secret = key_secret.strip().lstrip("\ufeff")
     return razorpay.Client(auth=(key_id, key_secret))
 
 
@@ -59,7 +61,7 @@ def verify_payment_signature(payload: schemas.RazorpayPaymentVerificationRequest
     key_secret = os.getenv("RAZORPAY_KEY_SECRET")
     if not key_secret:
         raise HTTPException(status_code=500, detail="Razorpay credentials are not configured")
-
+    key_secret = key_secret.strip().lstrip("\ufeff")
     signed_payload = f"{payload.razorpay_order_id}|{payload.razorpay_payment_id}".encode("utf-8")
     expected_signature = hmac.new(key_secret.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
 

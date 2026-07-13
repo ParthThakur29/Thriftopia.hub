@@ -15,5 +15,5 @@ export const ICONS = {
 };
 
 export const SHIPPING_FLAT = 79;
-export const RAZORPAY_KEY_ID = import.meta.env.VITE_RAZORPAY_KEY_ID || "";
+export const RAZORPAY_KEY_ID = import.meta.env.VITE_RAZORPAY_KEY_ID || "".trim().replace(/^\uFEFF/, "");
 export const CART_STORAGE_KEY = "goodbones_cart_v1";
