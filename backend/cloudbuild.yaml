@@ -31,6 +31,7 @@ steps:
       - '--image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID'
       - '--region=${_REGION}'
       - '--platform=managed'
+      - '--allow-unauthenticated'
       - '--port=8000'
       - '--service-account=${_RUNTIME_SA}'
       - '--set-env-vars=CORS_ORIGINS=https://thriftopia-frontend-61868018648.asia-south1.run.app'
