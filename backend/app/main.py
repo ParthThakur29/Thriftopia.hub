@@ -16,6 +16,7 @@ from app.database import Base, engine, SessionLocal
 from app import models
 from app.seed_data import DEFAULT_PRODUCTS
 from app.routers import products, orders, auth, payments
+from app.api_key import get_api_key
 
 Base.metadata.create_all(bind=engine)
 

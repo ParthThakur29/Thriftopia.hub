@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from .. import models, schemas
 from ..database import get_db
 from ..auth import require_admin
+from ..api_key import get_api_key
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
 
@@ -17,7 +18,11 @@ def list_orders(db: Session = Depends(get_db), _admin: str = Depends(require_adm
 
 
 @router.post("", response_model=schemas.OrderOut, status_code=201)
-def create_order(order: schemas.OrderCreate, db: Session = Depends(get_db)):
+def create_order(
+    order: schemas.OrderCreate,
+    db: Session = Depends(get_db),
+    _api_key: str = Depends(get_api_key)
+):
     """
     Public — called by the storefront right after a successful Razorpay payment,
     so the order lands in the admin panel immediately. No admin auth required

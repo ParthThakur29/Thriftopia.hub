@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from .. import models, schemas
 from ..database import get_db
 from ..auth import require_admin
+from ..api_key import get_api_key
 
 router = APIRouter(prefix="/api/products", tags=["products"])
 
@@ -16,7 +17,10 @@ ALLOWED_IMAGE_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": 
 
 
 @router.get("", response_model=List[schemas.ProductOut])
-def list_products(db: Session = Depends(get_db)):
+def list_products(
+    db: Session = Depends(get_db),
+    _api_key: str = Depends(get_api_key)
+):
     """Public — the storefront reads the live product list from here."""
     return db.query(models.Product).all()
 

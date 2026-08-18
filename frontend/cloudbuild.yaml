@@ -10,6 +10,8 @@ availableSecrets:
   secretManager:
     - versionName: projects/$PROJECT_ID/secrets/razorpay-key-id/versions/latest
       env: 'VITE_RAZORPAY_KEY_ID'
+    - versionName: projects/$PROJECT_ID/secrets/api-key/versions/latest
+      env: 'VITE_API_KEY'
 
 # Note: this build runs as the default Compute Engine service account
 # (<PROJECT_NUMBER>-compute@developer.gserviceaccount.com) unless a
@@ -22,7 +24,7 @@ images:
 steps:
 
   - name: 'gcr.io/cloud-builders/docker'
-    secretEnv: ['VITE_RAZORPAY_KEY_ID']
+    secretEnv: ['VITE_RAZORPAY_KEY_ID', 'VITE_API_KEY']
     entrypoint: 'bash'
     args:
       - '-c'
@@ -30,6 +32,7 @@ steps:
         docker build
         --build-arg VITE_API_BASE_URL=${_VITE_API_BASE_URL}
         --build-arg VITE_RAZORPAY_KEY_ID=$$VITE_RAZORPAY_KEY_ID
+        --build-arg VITE_API_KEY=$$VITE_API_KEY
         -t ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID
         .
 

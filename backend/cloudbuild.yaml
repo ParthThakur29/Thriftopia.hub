@@ -1,0 +1,40 @@
+substitutions:
+  _REGION: asia-south1
+  _REPO: thriftopia-repo
+  _SERVICE: thriftopia-backend
+
+  _RUNTIME_SA: thriftopia-backend-runtime@thriftopia-001.iam.gserviceaccount.com
+
+images:
+  - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID'
+
+steps:
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID
+      - .
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - push
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID'
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk:slim'
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - '${_SERVICE}'
+      - '--image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID'
+      - '--region=${_REGION}'
+      - '--platform=managed'
+      - '--port=8000'
+      - '--service-account=${_RUNTIME_SA}'
+      - '--set-env-vars=CORS_ORIGINS=https://thriftopia-frontend-61868018648.asia-south1.run.app'
+      - '--set-secrets=ADMIN_USERNAME=admin-username:latest,ADMIN_PASSWORD=admin-password:latest,SECRET_KEY=secret-key:latest,DATABASE_URL=database-url:latest,API_KEY=api-key:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY

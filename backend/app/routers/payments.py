@@ -3,9 +3,10 @@ import hmac
 import os
 
 import razorpay
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from .. import schemas
+from ..api_key import get_api_key
 
 router = APIRouter(tags=["payments"])
 
@@ -26,7 +27,10 @@ def _is_auth_failure(error: Exception) -> bool:
 
 
 @router.post("/api/create-order", response_model=schemas.RazorpayOrderCreateResponse)
-def create_razorpay_order(payload: schemas.RazorpayOrderCreateRequest):
+def create_razorpay_order(
+    payload: schemas.RazorpayOrderCreateRequest,
+    _api_key: str = Depends(get_api_key)
+):
     if payload.amount < 100:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Amount must be at least 100 paise")
 
@@ -54,7 +58,10 @@ def create_razorpay_order(payload: schemas.RazorpayOrderCreateRequest):
 
 
 @router.post("/api/verify-payment", response_model=schemas.RazorpayPaymentVerificationResponse)
-def verify_payment_signature(payload: schemas.RazorpayPaymentVerificationRequest):
+def verify_payment_signature(
+    payload: schemas.RazorpayPaymentVerificationRequest,
+    _api_key: str = Depends(get_api_key)
+):
     if not payload.razorpay_order_id or not payload.razorpay_payment_id or not payload.razorpay_signature:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Missing Razorpay payment fields")
 
