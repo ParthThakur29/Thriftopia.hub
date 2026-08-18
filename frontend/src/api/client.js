@@ -42,6 +42,7 @@ export const getOrders = () => client.get("/orders").then((r) => r.data);
 export const saveOrder = (order) => client.post("/orders", order).then((r) => r.data);
 export const updateOrderStatus = (id, status) =>
   client.patch(`/orders/${id}`, { status }).then((r) => r.data);
+export const deleteOrder = (id) => client.delete(`/orders/${id}`).then((r) => r.data);
 
 // ---------- Razorpay ----------
 export const createRazorpayOrder = (payload) => client.post("/create-order", payload).then((r) => r.data);

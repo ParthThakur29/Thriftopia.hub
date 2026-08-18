@@ -21,6 +21,7 @@ export default function ProductDetails() {
   const [loadError, setLoadError] = useState(null);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   useEffect(() => {
     setLoading(true);
@@ -32,6 +33,7 @@ export default function ProductDetails() {
         const match = data.find((item) => String(item.id) === String(productId));
         setSelectedSize(match?.sizes?.[0] || "");
         setSelectedColor(match?.colors?.[0] || "");
+        setSelectedImageIndex(0);
       })
       .catch((err) => setLoadError(err.message))
       .finally(() => setLoading(false));
@@ -41,6 +43,22 @@ export default function ProductDetails() {
     () => products.find((item) => String(item.id) === String(productId)),
     [products, productId]
   );
+
+  const galleryImages = useMemo(() => {
+    if (!product) return [];
+    const list = [];
+    const explicitImages = Array.isArray(product.images) ? product.images : [];
+    const primaryImage = product.img;
+
+    if (primaryImage) list.push(primaryImage);
+    for (const item of explicitImages) {
+      if (item && !list.includes(item)) list.push(item);
+    }
+    if (list.length === 0 && primaryImage) list.push(primaryImage);
+    return list.filter(Boolean);
+  }, [product]);
+
+  const activeImage = galleryImages[selectedImageIndex] || product?.img || "";
 
   const relatedProducts = useMemo(() => {
     if (!product) return [];
@@ -85,8 +103,8 @@ export default function ProductDetails() {
       <main className="product-detail-layout">
         <section className="product-gallery">
           <div className="product-gallery-card" style={{ "--swatch": CATEGORY_COLORS[product.cat] }}>
-            {product.img ? (
-              <img className="product-main-image" src={resolveMediaUrl(product.img)} alt={product.name} />
+            {activeImage ? (
+              <img className="product-main-image" src={resolveMediaUrl(activeImage)} alt={product.name} />
             ) : (
               <div className="product-placeholder">
                 <span dangerouslySetInnerHTML={{ __html: ICONS[product.cat] }} />
@@ -94,6 +112,22 @@ export default function ProductDetails() {
               </div>
             )}
           </div>
+
+          {galleryImages.length > 1 && (
+            <div className="product-gallery-thumbs" aria-label="Product gallery">
+              {galleryImages.map((image, index) => (
+                <button
+                  key={`${image}-${index}`}
+                  type="button"
+                  className={`gallery-thumb${selectedImageIndex === index ? " active" : ""}`}
+                  onClick={() => setSelectedImageIndex(index)}
+                  aria-label={`View image ${index + 1}`}
+                >
+                  <img src={resolveMediaUrl(image)} alt={`${product.name} photo ${index + 1}`} />
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="product-gallery-grid">
             <div className="gallery-chip">

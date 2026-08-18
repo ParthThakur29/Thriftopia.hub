@@ -11,7 +11,7 @@ import useAdminAuth from "../hooks/useAdminAuth.js";
 import useToast from "../hooks/useToast.js";
 import {
   getProducts, createProduct, updateProduct, deleteProduct, toggleProductStock,
-  getOrders, updateOrderStatus,
+  getOrders, updateOrderStatus, deleteOrder,
 } from "../api/client.js";
 
 export default function Admin() {
@@ -26,6 +26,8 @@ export default function Admin() {
   const [editingProductId, setEditingProductId] = useState(null);
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState(null);
+  const [isOrderDeleteModalOpen, setOrderDeleteModalOpen] = useState(false);
+  const [deleteOrderTargetId, setDeleteOrderTargetId] = useState(null);
   const [isOrderModalOpen, setOrderModalOpen] = useState(false);
   const [viewingOrderId, setViewingOrderId] = useState(null);
 
@@ -50,6 +52,7 @@ export default function Admin() {
 
   const editingProduct = editingProductId ? products.find((p) => p.id === editingProductId) : null;
   const deleteTarget = deleteTargetId ? products.find((p) => p.id === deleteTargetId) : null;
+  const deleteOrderTarget = deleteOrderTargetId ? orders.find((o) => String(o.id) === String(deleteOrderTargetId)) : null;
   const viewingOrder = viewingOrderId ? orders.find((o) => String(o.id) === String(viewingOrderId)) : null;
 
   const handleSaveProduct = async (payload) => {
@@ -79,6 +82,19 @@ export default function Admin() {
     }
     setDeleteModalOpen(false);
     setDeleteTargetId(null);
+    refreshAll();
+  };
+
+  const handleDeleteOrderConfirm = async () => {
+    if (!deleteOrderTarget) return;
+    try {
+      await deleteOrder(deleteOrderTarget.id);
+      showToast(`Order #${String(deleteOrderTarget.id).slice(-8)} deleted`);
+    } catch {
+      showToast("Couldn't delete order.");
+    }
+    setOrderDeleteModalOpen(false);
+    setDeleteOrderTargetId(null);
     refreshAll();
   };
 
@@ -143,7 +159,11 @@ export default function Admin() {
               />
             )}
             {view === "orders" && (
-              <OrdersView orders={orders} onViewOrder={(id) => { setViewingOrderId(id); setOrderModalOpen(true); }} />
+              <OrdersView
+                orders={orders}
+                onViewOrder={(id) => { setViewingOrderId(id); setOrderModalOpen(true); }}
+                onDeleteOrder={(id) => { setDeleteOrderTargetId(id); setOrderDeleteModalOpen(true); }}
+              />
             )}
           </main>
         </div>
@@ -161,6 +181,14 @@ export default function Admin() {
         onClose={() => { setDeleteModalOpen(false); setDeleteTargetId(null); }}
         onConfirm={handleDeleteConfirm}
         productName={deleteTarget?.name}
+      />
+      <DeleteModal
+        isOpen={isOrderDeleteModalOpen}
+        onClose={() => { setOrderDeleteModalOpen(false); setDeleteOrderTargetId(null); }}
+        onConfirm={handleDeleteOrderConfirm}
+        title="Delete this order?"
+        message={deleteOrderTarget ? `Delete order #${String(deleteOrderTarget.id).slice(-8)}? This cannot be undone.` : "Delete this order?"}
+        confirmText="Delete order"
       />
       <OrderModal
         isOpen={isOrderModalOpen}

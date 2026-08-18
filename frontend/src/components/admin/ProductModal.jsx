@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { uploadProductImage } from "../../api/client.js";
 
-const emptyForm = { name: "", cat: "Denim", price: "", sizes: "", colors: "", img: "", outOfStock: false };
+const emptyForm = { name: "", cat: "Denim", price: "", sizes: "", colors: "", img: "", images: "", outOfStock: false };
 
 export default function ProductModal({ isOpen, onClose, onSave, editingProduct, categories = [] }) {
   const [form, setForm] = useState(emptyForm);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadMsg, setUploadMsg] = useState("");
+  const [selectedImageToRemove, setSelectedImageToRemove] = useState("");
 
   useEffect(() => {
     if (editingProduct) {
@@ -17,6 +18,7 @@ export default function ProductModal({ isOpen, onClose, onSave, editingProduct, 
         sizes: editingProduct.sizes.join(", "),
         colors: editingProduct.colors?.join(", ") || "",
         img: editingProduct.img || "",
+        images: Array.isArray(editingProduct.images) ? editingProduct.images.join(", ") : "",
         outOfStock: !!editingProduct.outOfStock,
       });
     } else {
@@ -24,20 +26,35 @@ export default function ProductModal({ isOpen, onClose, onSave, editingProduct, 
     }
     setUploadMsg("");
     setIsUploading(false);
+    setSelectedImageToRemove("");
   }, [editingProduct, isOpen]);
 
   const update = (key, value) => setForm((f) => ({ ...f, [key]: value }));
 
   const handleFilePick = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
 
     setUploadMsg("");
     setIsUploading(true);
     try {
-      const { imageUrl } = await uploadProductImage(file);
-      update("img", imageUrl);
-      setUploadMsg("Image uploaded successfully.");
+      const uploadedUrls = [];
+      for (const file of files) {
+        const { imageUrl } = await uploadProductImage(file);
+        uploadedUrls.push(imageUrl);
+      }
+
+      const currentUrls = form.images
+        .split(",")
+        .map((url) => url.trim())
+        .filter(Boolean);
+
+      const mergedUrls = [...new Set([...currentUrls, ...uploadedUrls])];
+      const primary = mergedUrls[0] || form.img.trim() || "";
+
+      update("img", primary);
+      update("images", mergedUrls.join(", "));
+      setUploadMsg(uploadedUrls.length === 1 ? "Image uploaded successfully." : `${uploadedUrls.length} images uploaded successfully.`);
     } catch (err) {
       setUploadMsg(err?.response?.data?.detail || "Failed to upload image.");
     } finally {
@@ -46,13 +63,38 @@ export default function ProductModal({ isOpen, onClose, onSave, editingProduct, 
     }
   };
 
+  const uploadedImages = form.images
+    .split(",")
+    .map((url) => url.trim())
+    .filter(Boolean);
+
+  const removeSelectedImage = () => {
+    if (!selectedImageToRemove) return;
+
+    const currentUrls = uploadedImages.filter((url) => url !== selectedImageToRemove);
+    const isPrimaryBeingRemoved = form.img === selectedImageToRemove;
+    const nextPrimary = isPrimaryBeingRemoved ? (currentUrls[0] || "") : form.img;
+
+    update("img", nextPrimary);
+    update("images", currentUrls.join(", "));
+    setSelectedImageToRemove("");
+    setUploadMsg("Selected image removed.");
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const name = form.name.trim();
     const price = Number(form.price);
     const sizes = form.sizes.split(",").map((s) => s.trim()).filter(Boolean);
     const colors = form.colors.split(",").map((c) => c.trim()).filter(Boolean);
+    const images = form.images
+      .split(",")
+      .map((url) => url.trim())
+      .filter(Boolean);
     if (!name || !form.cat || !price || sizes.length === 0 || colors.length === 0) return;
+
+    const primaryImage = form.img.trim() || images[0] || null;
+    const normalizedImages = [...new Set([primaryImage, ...images].filter(Boolean))];
 
     onSave({
       id: editingProduct ? editingProduct.id : undefined,
@@ -61,7 +103,8 @@ export default function ProductModal({ isOpen, onClose, onSave, editingProduct, 
       price,
       sizes,
       colors,
-      img: form.img.trim() || null,
+      img: primaryImage,
+      images: normalizedImages,
       outOfStock: form.outOfStock,
     });
   };
@@ -110,16 +153,51 @@ export default function ProductModal({ isOpen, onClose, onSave, editingProduct, 
           </div>
           
           <div className="field">
-            <label htmlFor="pImgFile">Upload photo </label>
+            <label htmlFor="pImgFile">Upload photos</label>
             <input
               id="pImgFile"
               type="file"
               accept="image/png,image/jpeg,image/webp"
+              multiple
               onChange={handleFilePick}
               disabled={isUploading}
             />
-            <span className="field-hint">Choose an image from your computer to upload it.</span>
+            <span className="field-hint">Choose files from your computer to upload them manually as product photos. The first image becomes the main hero shot.</span>
             {uploadMsg && <span className="field-hint">{uploadMsg}</span>}
+            {uploadedImages.length > 0 && (
+              <>
+                <span className="field-hint">Uploaded gallery: {uploadedImages.length} photo(s)</span>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 10 }}>
+                  {uploadedImages.map((url) => (
+                    <button
+                      key={url}
+                      type="button"
+                      onClick={() => setSelectedImageToRemove((prev) => (prev === url ? "" : url))}
+                      style={{
+                        border: selectedImageToRemove === url ? "2px solid #1a1a1a" : "1px solid #8d7d67",
+                        background: selectedImageToRemove === url ? "#efe7d9" : "#f5efe4",
+                        padding: 4,
+                        borderRadius: 0,
+                        cursor: "pointer",
+                      }}
+                      aria-label={selectedImageToRemove === url ? `Unselect image ${url}` : `Select image ${url}`}
+                    >
+                      <img src={url} alt="Product upload" style={{ width: 60, height: 60, objectFit: "cover", display: "block" }} />
+                    </button>
+                  ))}
+                </div>
+                <div style={{ marginTop: 10 }}>
+                  <button
+                    type="button"
+                    className="btn btn-ghost-outline"
+                    onClick={removeSelectedImage}
+                    disabled={!selectedImageToRemove}
+                  >
+                    Remove selected image
+                  </button>
+                </div>
+              </>
+            )}
           </div>
           <div className="field checkbox-field">
             <label className="checkbox-label">

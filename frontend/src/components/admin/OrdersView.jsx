@@ -4,7 +4,7 @@ function orderItemCount(o) {
   return (o.items || []).reduce((sum, i) => sum + i.qty, 0);
 }
 
-export default function OrdersView({ orders, onViewOrder }) {
+export default function OrdersView({ orders, onViewOrder, onDeleteOrder }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
@@ -62,6 +62,7 @@ export default function OrdersView({ orders, onViewOrder }) {
                 <td data-label="Actions">
                   <div className="row-actions">
                     <button className="icon-btn" onClick={() => onViewOrder(o.id)}>View</button>
+                    <button className="icon-btn danger" onClick={() => onDeleteOrder(o.id)}>Delete</button>
                   </div>
                 </td>
               </tr>

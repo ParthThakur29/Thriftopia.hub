@@ -11,6 +11,7 @@ class ProductBase(BaseModel):
     sizes: List[str]
     colors: List[str]
     img: Optional[str] = None
+    images: List[str] = []
     outOfStock: bool = False
 
 

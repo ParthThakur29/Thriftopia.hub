@@ -13,6 +13,7 @@ class Product(Base):
     sizes = Column(JSON, nullable=False, default=list)
     colors = Column(JSON, nullable=False, default=list)
     img = Column(String, nullable=True)
+    images = Column(JSON, nullable=False, default=list)
     outOfStock = Column(Boolean, nullable=False, default=False)
 
 
