@@ -35,7 +35,7 @@ steps:
       - '--port=8000'
       - '--service-account=${_RUNTIME_SA}'
       - '--set-env-vars=CORS_ORIGINS=https://thriftopia-frontend-61868018648.asia-south1.run.app'
-      - '--set-secrets=ADMIN_USERNAME=admin-username:latest,ADMIN_PASSWORD=admin-password:latest,SECRET_KEY=secret-key:latest,DATABASE_URL=database-url:latest,API_KEY=api-key:latest'
+      - '--set-secrets=ADMIN_USERNAME=admin-username:latest,ADMIN_PASSWORD=admin-password:latest,SECRET_KEY=secret-key:latest,DATABASE_URL=database-url:latest'
 
 options:
   logging: CLOUD_LOGGING_ONLY
