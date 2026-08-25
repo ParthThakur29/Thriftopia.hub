@@ -29,7 +29,6 @@ def _is_auth_failure(error: Exception) -> bool:
 @router.post("/api/create-order", response_model=schemas.RazorpayOrderCreateResponse)
 def create_razorpay_order(
     payload: schemas.RazorpayOrderCreateRequest,
-    _api_key: str = Depends(get_api_key)
 ):
     if payload.amount < 100:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Amount must be at least 100 paise")

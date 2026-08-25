@@ -4,6 +4,7 @@ substitutions:
   _SERVICE: thriftopia-backend
 
   _RUNTIME_SA: thriftopia-backend-runtime@thriftopia-001.iam.gserviceaccount.com
+  _GCS_BUCKET_NAME: thriftopia-001-product-images
 
 images:
   - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID'
@@ -34,8 +35,9 @@ steps:
       - '--allow-unauthenticated'
       - '--port=8000'
       - '--service-account=${_RUNTIME_SA}'
-      - '--set-env-vars=CORS_ORIGINS=https://thriftopia-frontend-61868018648.asia-south1.run.app'
-      - '--set-secrets=ADMIN_USERNAME=admin-username:latest,ADMIN_PASSWORD=admin-password:latest,SECRET_KEY=secret-key:latest,DATABASE_URL=database-url:latest'
+      - '--add-cloudsql-instances=thriftopia-001:asia-south1:fastapi-backend-db'
+      - '--update-env-vars=^@^CORS_ORIGINS=https://thriftopia.shop,https://www.thriftopia.shop,https://thriftopia-frontend-61868018648.asia-south1.run.app@ALLOWED_HOSTS=localhost,127.0.0.1,*.asia-south1.run.app,*.a.run.app,thriftopia.shop,www.thriftopia.shop@GCS_BUCKET_NAME=${_GCS_BUCKET_NAME}'
+      - '--set-secrets=ADMIN_USERNAME=admin-username:latest,ADMIN_PASSWORD=admin-password:latest,SECRET_KEY=secret-key:latest,DATABASE_URL=database-url:latest,API_KEY=api-key:latest,RAZORPAY_KEY_ID=razorpay-key-id:latest,RAZORPAY_KEY_SECRET=razorpay-key-secret:latest'
 
 options:
   logging: CLOUD_LOGGING_ONLY

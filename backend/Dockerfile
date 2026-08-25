@@ -2,12 +2,14 @@ FROM python:3.11-slim
 
 WORKDIR /workspace
 
+# Install dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+# Copy all backend code into the container
+COPY app ./app
 
-EXPOSE ${PORT:-8000}
+# CRITICAL FIX: Run your application using module syntax (-m) 
+# instead of a direct file path so relative imports work perfectly
+CMD ["python", "-m", "app.main"]
 
-# Now app.main:app works perfectly because the root is /workspace!
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
